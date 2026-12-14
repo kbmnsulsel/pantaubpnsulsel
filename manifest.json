@@ -1,0 +1,9 @@
+{
+  "name": "PANTAU ATR/BPN Sulsel",
+  "short_name": "PANTAU BPN",
+  "description": "Dashboard Realisasi Anggaran Kanwil BPN Provinsi Sulawesi Selatan",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F4F6F9",
+  "theme_color": "#006B6B"
+}

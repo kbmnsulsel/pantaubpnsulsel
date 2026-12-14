@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f9ff">
+  <title>PANTAU ATR/BPN Sulsel · Dashboard Realisasi Anggaran</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gantari:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=2.0.0">
+  <link rel="manifest" href="manifest.json">
+<script>
+(function(){
+  window.__DSB_ERRS=[];
+  function pushErr(txt){
+    try{if(txt&&window.__DSB_ERRS.indexOf(txt)<0)window.__DSB_ERRS.push(txt)}catch(_){}
+  }
+  window.onerror=function(m,u,l,c){pushErr(String(m||"Error JS")+(l?" (baris "+l+(c?":"+c:"")+")":""))};
+  if(window.addEventListener){
+    window.addEventListener("error",function(ev){
+      if(ev&&ev.message)pushErr(String(ev.message)+(ev.lineno?" (baris "+ev.lineno+(ev.colno?":"+ev.colno:"")+")":""));
+    });
+  }
+})();
+</script>
+</head>
+<body data-tampil="ringkas">
+
+<div id="kpi-sticky" class="kpi-sticky"><div class="w kpi-mini" id="kpi-mini"></div></div>
+
+<header class="hd">
+  <div class="w hr">
+    <div class="hd-brand">
+      <div class="hd-logo" aria-hidden="true">BPN</div>
+      <div class="hd-titles">
+        <div class="hd-top-line">
+          <h1>PANTAU ATR/BPN · SULSEL</h1>
+          <span class="data-pill" id="data-pill">Data per …</span>
+          <span id="days-badge" class="days-badge" style="display:none"></span>
+        </div>
+        <div class="src">
+          <span id="src">Peta Anggaran Terintegrasi · basis SP2D &amp; ADK SatuDJA</span>
+          <span id="gas-sync" class="gas-sync" style="display:none"><span class="gas-spin"></span> Sinkronisasi server…</span>
+        </div>
+      </div>
+    </div>
+    <div class="acts">
+      <button class="btn sm pri" id="sm" type="button" title="Buka Ringkasan Eksekutif A4 &amp; Unduh Laporan">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Ringkasan</span>
+      </button>
+      <button class="btn sm pri" id="paparan" type="button" title="Unduh Paparan Monev (PDF 9 halaman)"><span>Paparan</span></button>
+      <button class="btn sm pri" id="paparan2" type="button" title="Paparan V2: dashboard Kinerja Anggaran per satker (layar penuh, unduh PDF)"><span>Paparan V2</span></button>
+      <button class="btn sm" id="up-pnbp" type="button" title="Unggah Realisasi Pendapatan per Satker (.xlsx)"><span>Upload PNBP</span></button>
+      <input type="file" id="file-pnbp" accept=".xlsx,.xls" hidden>
+      <button class="btn sm" id="ub" type="button" title="Unggah Realisasi FA berdasarkan SP2D (.xlsx)">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Perbarui SP2D</span>
+      </button>
+      <button class="btn sm btn-reset" id="rs-top" type="button" disabled title="Atur ulang semua filter aktif">↺ Reset filter</button>
+      <button class="btn sm" id="auth-btn" type="button" hidden>🔒 Operator</button>
+      <button class="btn sm" id="more-btn" type="button" aria-haspopup="dialog" aria-label="Aksi lainnya" title="Aksi lainnya">⋯</button>
+      <button class="btn btn-theme" id="tg" type="button" aria-label="Ubah tema terang/gelap" title="Ubah tema terang/gelap">🌙</button>
+      <input type="file" id="fi" accept=".xlsx,.xls" hidden>
+      <input type="file" id="adk-fi" multiple hidden>
+      <input type="file" id="adk-mon-fi" accept=".xlsx,.xls,.csv" hidden>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" id="nav" aria-label="Menu Modul Utama">
+  <div class="w nav-list">
+    <button class="nav-btn on" data-view="dash" type="button">
+      <span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-btn" data-view="adk" type="button">
+      <span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg></span>
+      <span>Analisis ADK DIPA</span>
+      <span class="nb nb-info" id="nb-adk" hidden></span>
+    </button>
+    <button class="nav-btn" data-view="audit" type="button">
+      <span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <span>Audit Kualitas Data</span>
+      <span class="nb nb-warn" id="nb-audit" hidden></span>
+    </button>
+    <button class="nav-btn" data-view="over" type="button">
+      <span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+      <span>Realisasi Melebihi Pagu</span>
+      <span class="nb nb-err" id="nb-over" hidden></span>
+    </button>
+    <button class="nav-btn" data-view="hist" type="button">
+      <span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>
+      <span>Riwayat Pembaruan</span>
+    </button>
+  </div>
+</nav>
+
+<main class="w main-w">
+  <div class="card" id="msg" style="margin-bottom:14px"></div>
+
+  <div class="view" data-view="dash">
+    <!-- 1. Ringkasan Anggaran (Unified 5-Col KPI Strip + Composition Bar) -->
+    <section class="tampil" data-v="ringkas" id="sec-ringkas">
+      <div class="sec-title">
+        <h2>Ringkasan anggaran</h2>
+        <span class="sub" id="ringkas-scope">Cakupan: Seluruh 25 Satker Provinsi Sulawesi Selatan</span>
+      </div>
+      <div class="kpi" id="kpi-strip">
+        <div class="kpi-sel" style="--w:var(--text)">
+          <div class="lbl"><span class="titik titik-garis"></span><span>Pagu total</span><span class="sub" id="kpi-pt-tag" style="margin-left:auto">ADK</span></div>
+          <button type="button" class="val" id="kpi-pt-val" title="Klik untuk menyalin nilai penuh">–</button>
+          <div class="note" id="kpi-pt-note">sebelum blokir</div>
+        </div>
+        <div class="kpi-sel" style="--w:var(--c-blokir)">
+          <div class="lbl"><span class="titik"></span><span>Blokir</span><span class="sub" style="margin-left:auto">ADK</span></div>
+          <button type="button" class="val" id="kpi-bl-val" title="Klik untuk menyalin nilai penuh">–</button>
+          <div class="note" id="kpi-bl-note">dari pagu total</div>
+        </div>
+        <div class="kpi-sel" style="--w:var(--blue)">
+          <div class="lbl"><span>Pagu efektif</span><span class="sub" id="kpi-pe-tag" style="margin-left:auto">ADK</span></div>
+          <button type="button" class="val" id="kpi-pe-val" title="Klik untuk menyalin nilai penuh">–</button>
+          <div class="note" id="kpi-pe-note">pagu total − blokir</div>
+        </div>
+        <div class="kpi-sel" style="--w:var(--c-real)">
+          <div class="lbl"><span class="titik"></span><span>Realisasi</span><span class="sub" style="margin-left:auto">SP2D</span></div>
+          <button type="button" class="val" id="kpi-rl-val" title="Klik untuk menyalin nilai penuh">–</button>
+          <div class="note" id="kpi-rl-note">sisa pagu</div>
+        </div>
+        <div class="kpi-sel kpi-utama">
+          <div class="baris-kelas">
+            <span class="lbl"><span>% Realisasi</span></span>
+            <span class="kelas" id="kpi-kelas-pill"><i></i><span id="kpi-kelas-txt">Kelas …</span></span>
+          </div>
+          <button type="button" class="val" id="kpi-pc-val" title="Klik untuk menyalin nilai">–</button>
+          <div class="note" id="kpi-pc-note">terhadap pagu efektif</div>
+          <span class="meter" title="Realisasi dibanding acuan waktu berjalan"><i id="kpi-meter-fill"></i><b id="kpi-meter-mark" style="left:90%" hidden></b></span>
+        </div>
+
+        <div class="komposisi">
+          <div class="komposisi-kepala">
+            <b id="kmpJudul">Isi pagu total</b>
+            <span class="petunjuk-kursor">Arahkan kursor ke batang untuk nilai</span>
+          </div>
+          <div class="kurung"><span id="kmpKurung" style="width:94%"><em id="kmpKurungTxt">Pagu efektif</em></span></div>
+          <div class="batang" role="img" aria-label="Komposisi pagu efektif, realisasi, sisa, dan blokir">
+            <div class="seg" id="kmpR" style="--w:var(--c-real);flex:1 1 0"></div>
+            <div class="seg seg-sisa" id="kmpS" style="flex:0 1 0"></div>
+            <div class="seg" id="kmpB" style="--w:var(--c-blokir);flex:0 1 0"></div>
+          </div>
+          <div class="komposisi-legenda" id="kmpLegenda"></div>
+          <div class="mob-ringkas-acts">
+            <button class="btn sm pri" id="mob-ringkas-btn" type="button">Ringkasan eksekutif (PDF)</button>
+            <button class="btn sm pri" id="mob-paparan-btn" type="button">Paparan Monev</button>
+            <button class="btn sm pri" id="mob-paparan2-btn" type="button">Paparan V2</button>
+            <button class="btn sm" id="mob-up-btn" type="button">Perbarui SP2D</button>
+            <button class="btn sm btn-reset" id="mob-rs-btn" type="button" disabled>↺ Reset</button>
+          </div>
+          <div class="mob-copy-hint">Ketuk angka KPI untuk menyalin nilai rupiah penuh.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Filter 10 Dimensi Multi-Select Searchable -->
+    <section class="card filter-card tampil" data-v="filter" id="sec-filter" style="margin-top:14px">
+      <div class="filter-head">
+        <div class="filter-head-left">
+          <h2>Filter</h2>
+          <span class="data-pill" id="fbar-cnt">Semua data (tanpa filter)</span>
+        </div>
+        <button class="btn sm btn-reset" id="rs" type="button" disabled>↺ Reset semua</button>
+      </div>
+      <div class="filters" id="filters-r1"></div>
+      <div class="filters" id="filters-r2"></div>
+      <div class="fchips" id="fchips" style="display:none"></div>
+    </section>
+
+    <!-- 3. Grid Split Visualisasi: Peta Choropleth 24 Kab/Kota SulSel + Panel Peringkat -->
+    <section class="grid2" style="margin-top:14px">
+      <div class="card tampil" data-v="peta" id="kartuPeta">
+        <div class="ch">
+          <div>
+            <h2>Peta Realisasi per Kabupaten/Kota</h2>
+            <span class="sub">Provinsi Sulawesi Selatan · klik wilayah untuk menyaring Satker</span>
+          </div>
+          <div class="map-head-controls">
+            <div class="map-tools" role="group" aria-label="Kontrol peta">
+              <button class="map-tool-btn map-tool-zoom" id="map-zin" type="button" title="Perbesar peta">+</button>
+              <button class="map-tool-btn map-tool-zoom" id="map-zout" type="button" title="Perkecil peta">−</button>
+              <button class="map-tool-btn" id="map-zrst" type="button" title="Tampilkan seluruh Sulawesi Selatan" disabled>↺</button>
+              <button class="map-tool-btn" id="map-dl" type="button" title="Unduh gambar peta (PNG)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </button>
+              <button class="map-tool-btn" id="map-fs" type="button" title="Tampilan layar penuh">⛶</button>
+            </div>
+          </div>
+        </div>
+        <div class="map-regions" id="map-regions" aria-label="Fokus wilayah Sulawesi Selatan"></div>
+        <div id="petaBox">
+          <div class="kanwil-card" id="peta-kanwil-chip" role="button" tabindex="0" title="Klik untuk menyaring Kanwil BPN Sulawesi Selatan (431705)"></div>
+          <svg id="petaID" viewBox="1051 339 120 246" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Peta realisasi anggaran 24 kabupaten kota Sulawesi Selatan"></svg>
+        </div>
+        <div class="map-legend" id="peta-legenda"></div>
+        <div class="peta-note" id="peta-note">Peta menampilkan 24 Kantah Kab/Kota. Anggaran Kanwil BPN Sulsel (431705) ditampilkan pada kartu kiri atas peta dan tetap dapat diklik sebagai filter.</div>
+      </div>
+
+      <div class="card rank-card tampil" data-v="peringkat" id="kartuPeringkat">
+        <div class="ch">
+          <h2 id="rank-title">% Realisasi per Satker</h2>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <div class="seg" role="tablist" aria-label="Mode peringkat">
+              <button data-rmode="sat" class="on" type="button">Satker</button>
+              <button data-rmode="unit" type="button">Seksi/Bidang</button>
+              <button data-rmode="sd" type="button">Sumber Dana</button>
+            </div>
+            <button class="map-tool-btn" id="rank-sort" type="button" title="Urutkan dari terkecil / terbesar">⇅</button>
+          </div>
+        </div>
+        <div class="rank-list" id="rank-list"></div>
+      </div>
+    </section>
+
+    <!-- 4. Tabel Rincian Hierarkis + Ekspansi Sumber Dana -->
+    <section class="card rinci-card tampil" data-v="rincian" id="sec-rincian" style="margin-top:14px">
+      <div class="ch rinci-ch">
+        <div class="rinci-title">
+          <h2>Rincian</h2>
+          <span class="sub" id="rinci-mode-hint">Klik baris untuk membuka hierarki · Klik ▸ di header untuk rinci Sumber Dana</span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Mode rincian tabel">
+          <button class="btn sm" data-tab="ro" type="button">RO → Satker</button>
+          <button class="btn sm" data-tab="sat" type="button">Satker → RO → Akun</button>
+          <button class="btn sm" data-tab="tree" type="button">Seksi → Sub output</button>
+          <button class="btn sm" data-tab="kro" type="button">KRO</button>
+          <button class="btn sm" data-tab="keg" type="button">Kegiatan</button>
+          <button class="btn sm" data-tab="prg" type="button">Program</button>
+          <button class="btn sm" data-tab="akun" type="button">Akun</button>
+          <button class="btn sm" data-tab="rinci" type="button">Rincian lengkap</button>
+          <button class="btn sm tab-shat3" data-tab="shat3" type="button">SHAT ASN Kategori 3</button>
+        </div>
+      </div>
+      <div class="tbar">
+        <div class="tbar-left">
+          <div class="search-wrap">
+            <svg class="search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="q" class="search" placeholder="Cari RO, satker, akun, atau uraian…">
+          </div>
+          <button class="btn sm tbar-util" id="tr-expand-all" type="button" style="display:none">Buka Semua</button>
+          <button class="btn sm tbar-util" id="tr-collapse-all" type="button" style="display:none">Tutup Semua</button>
+          <button class="btn sm tbar-util on-tog" id="tab-mode" type="button" title="Ganti kepadatan kolom tabel antara Semua Kolom dan Mode Ringkas">Kolom: Semua</button>
+        </div>
+        <div class="tbar-right">
+          <button class="btn sm btn-fisik-soft" id="shat3-fisik-up" type="button" style="display:none" title="Unggah file Data Fisik SHAT ASN Kategori 3 (.xlsx / .xls / .csv)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Unggah Data Fisik</span></button>
+          <input id="shat3-fisik-fi" type="file" accept=".xlsx,.xls,.csv" hidden>
+          <div class="tbar-grp" role="group" aria-label="Ekspor data tabel">
+            <button class="btn sm btn-grp-item ic-r" id="shat3-pdf" type="button" style="display:none" title="Unduh laporan SHAT ASN Kategori 3 (PDF F4 Landscape)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9.5 15.5 12 18l2.5-2.5"/></svg><span>Unduh PDF</span></button>
+            <button class="btn sm btn-grp-item ic-g" id="tab-xls" type="button" title="Ekspor tabel aktif ke Excel (.xlsx)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export XLSX</span></button>
+            <button class="btn sm btn-grp-item ic-g" id="tab-csv" type="button" title="Ekspor data CSV">CSV</button>
+            <button class="btn sm btn-grp-item ic-m" id="tab-copy" type="button" title="Salin seluruh isi tabel ke clipboard (format Excel)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Salin</span></button>
+          </div>
+        </div>
+      </div>
+      <div id="tbl-info" class="tbl-info" aria-live="polite"></div>
+      <div id="shat3-summary" class="shat3-summary" hidden></div>
+      <div class="tw">
+        <table><thead id="th"></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table>
+      </div>
+      <div class="pg" id="pg"></div>
+      <div class="rinci-foot-note">Sumber pagu: ADK SatuDJA · Realisasi: MyIntress (SP2D). Angka % Realisasi dihitung terhadap Pagu Efektif (Pagu DIPA − Blokir). Jika ada penyesuaian POK/DIPA terkini di atas tanggal ADK, yang berlaku adalah data SPAN/SAKTI.</div>
+    </section>
+
+    <!-- 5. Sorotan & Temuan Otomatis (visible inside Ringkasan) -->
+    <section class="tampil" data-v="ringkas" id="insrow" style="margin-top:14px">
+      <div class="card">
+        <div class="ch"><h2>Temuan &amp; Sorotan Otomatis</h2><span class="sub">Mengikuti filter yang aktif</span></div>
+        <ul class="ins" id="ins"></ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- Module View: Analisis ADK DIPA -->
+  <div class="view" data-view="adk" hidden>
+    <section class="card adk-card" id="adk">
+      <div class="ch adk-ch">
+        <div class="adk-title-wrap">
+          <h2>Analisis ADK DIPA</h2>
+          <span class="adk-sub-pill" id="adk-cov-pill">25 satker</span>
+        </div>
+        <div class="seg seg-adk" role="tablist" aria-label="Menu Analisis ADK DIPA">
+          <button data-at="all" type="button">Ringkasan 25 Satker</button>
+          <button data-at="rpd" type="button">RPD vs Realisasi</button>
+          <button data-at="out" type="button">Target Output</button>
+          <button data-at="blk" type="button">Blokir &amp; Selisih Pagu</button>
+          <button data-at="pn" type="button">PNBP</button>
+          <button data-at="pg" type="button">KPA &amp; Pegawai</button>
+          <button data-at="it" type="button">Rincian Item</button>
+        </div>
+      </div>
+      <div id="adk-top" class="adk-top"></div>
+      <div id="adk-b"></div>
+    </section>
+  </div>
+
+  <!-- Module View: Audit Kualitas Data -->
+  <div class="view" data-view="audit" hidden>
+    <section class="card" id="audit">
+      <div class="ch"><h2>Audit kualitas data</h2></div>
+      <div class="sub" id="aus" style="font-size:13px;color:var(--text);margin-bottom:10px"></div>
+      <div class="tw" style="max-height:none;margin:8px 0">
+        <table class="hs audit-tbl">
+          <thead>
+            <tr>
+              <th data-hs="ac:l">Pemeriksaan</th>
+              <th class="n" data-hs="ac:c" style="width:110px">Temuan</th>
+              <th data-hs="ac:s" style="width:168px">Status</th>
+            </tr>
+          </thead>
+          <tbody id="ac"></tbody>
+        </table>
+      </div>
+      <div class="sub" id="aus2" style="margin-top:10px"></div>
+    </section>
+  </div>
+
+  <!-- Module View: Realisasi Melebihi Pagu -->
+  <div class="view" data-view="over" hidden>
+    <section class="card" id="overpagu">
+      <div class="ch"><h2>Realisasi melebihi pagu</h2></div>
+      <div class="sub" id="ov_s" style="margin-bottom:12px"></div>
+      <div class="tw tw-tall">
+        <table class="hs ov-tbl">
+          <thead>
+            <tr>
+              <th data-hs="ov:sat">Satuan kerja</th>
+              <th data-hs="ov:ak">Akun</th>
+              <th data-hs="ov:so">Sub output</th>
+              <th class="n" data-hs="ov:p">Pagu</th>
+              <th class="n" data-hs="ov:r">Realisasi</th>
+              <th class="n" data-hs="ov:d">Selisih</th>
+            </tr>
+          </thead>
+          <tbody id="ov"></tbody>
+          <tfoot id="ov_tf"></tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Module View: Riwayat Pembaruan Data -->
+  <div class="view" data-view="hist" hidden>
+    <section class="card">
+      <div class="ch">
+        <h2>Riwayat pembaruan data</h2>
+        <span class="sub" id="hist-sub">Tersimpan di browser &amp; Google Drive</span>
+      </div>
+      <div id="hist-summary" class="hist-summary" hidden></div>
+      <div class="tw tw-tall">
+        <table class="hs hist-tbl">
+          <thead>
+            <tr>
+              <th data-hs="hs:src">Sumber</th>
+              <th data-hs="hs:ts">Waktu unduh</th>
+              <th class="n" data-hs="hs:p">Pagu</th>
+              <th class="n" data-hs="hs:r">Realisasi</th>
+              <th class="n" data-hs="hs:v">Serapan</th>
+              <th class="n" data-hs="hs:dr">Selisih vs Sebelumnya</th>
+              <th data-hs="hs:user">Pengunggah</th>
+              <th data-hs="hs:up">Waktu unggah</th>
+              <th data-hs="hs:st">Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="hs"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer class="ft" id="app-ft">
+    <div>Sumber pagu: ADK SatuDJA · Sumber realisasi: MyIntress (SP2D) · Acuan kinerja: Permen ATR/BPN 9/2026 &amp; SPAN/SAKTI</div>
+    <div class="ft-credit"><strong>PANTAU ATR/BPN V2 · Keuangan &amp; BMN Kanwil BPN Provinsi Sulawesi Selatan</strong></div>
+  </footer>
+</main>
+
+<!-- Mobile Bottom Navigation (5 Tabs matching PANTAU) -->
+<nav class="tabbar" id="tabbar" aria-label="Bagian dasbor">
+  <a href="#ringkas" data-tab-mob="ringkas" class="current" aria-current="page">
+    <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>
+    <span>Ringkasan</span>
+  </a>
+  <a href="#peta" data-tab-mob="peta">
+    <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></span>
+    <span>Peta</span>
+  </a>
+  <a href="#peringkat" data-tab-mob="peringkat">
+    <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+    <span>Peringkat</span>
+  </a>
+  <a href="#rincian" data-tab-mob="rincian">
+    <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>
+    <span>Rincian</span>
+  </a>
+  <a href="#filter" data-tab-mob="filter">
+    <span class="tab-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      <span class="lencana-tab" id="tab-filter-badge" hidden>0</span>
+    </span>
+    <span>Filter</span>
+  </a>
+</nav>
+
+<!-- Modal Ringkasan Eksekutif A4 (.lap) + Ekspor PDF / PPTX / XLSX / Print -->
+<div id="md" class="modal-backdrop is-lap" hidden>
+  <div class="rgk-bar">
+    <strong style="font-size:14px">Ringkasan Eksekutif Anggaran</strong>
+    <span id="ms" class="modal-status" style="margin:0"></span>
+    <div class="rgk-aksi">
+      <button class="btn sm btn-pdf" id="dp" type="button">⬇ Unduh PDF</button>
+      <button class="btn sm btn-ppt" id="dx" type="button">⬇ Unduh PPTX</button>
+      <button class="btn sm btn-xls" id="xlsb" type="button">⬇ Unduh XLSX</button>
+      <button class="btn sm" id="dprint" type="button">🖨 Cetak A4</button>
+      <button class="btn sm pri" id="mx" type="button">Tutup</button>
+    </div>
+  </div>
+  <div class="rgk-hal">
+    <div id="mb" class="lap"></div>
+  </div>
+</div>
+
+<!-- Modal Verifikasi & Keamanan Operator -->
+<div id="auth-md" class="modal-backdrop" hidden>
+  <div class="card modal-card modal-sm">
+    <div class="modal-head">
+      <h2 id="auth-title">Verifikasi Operator Server</h2>
+      <button class="btn sm" id="auth-close" type="button">Tutup</button>
+    </div>
+    <div id="auth-body"></div>
+  </div>
+</div>
+
+<!-- Modal Detail Baris Rincian / Δ Satker -->
+<div id="det-md" class="modal-backdrop" hidden>
+  <div class="card modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="modal-eyebrow" id="det-eyebrow">RINCIAN BARIS ANGGARAN &amp; COA</div>
+        <h2 id="det-title">Detail Rincian</h2>
+      </div>
+      <div class="modal-acts">
+        <button class="btn sm" id="det-copy" type="button">📋 Salin Detail</button>
+        <button class="btn sm pri" id="det-close" type="button">Tutup</button>
+      </div>
+    </div>
+    <div id="det-body"></div>
+  </div>
+</div>
+
+<div class="tip-box" id="tip-box" role="status" aria-hidden="true"></div>
+<button id="btt" class="btt" type="button" title="Kembali ke atas" aria-label="Kembali ke atas">↑</button>
+<div id="gas-toast" class="gas-toast"></div>
+
+<div id="v2" role="dialog" aria-label="Paparan V2" aria-modal="true"></div>
+<script defer src="js/config.js?v=2.0.0"></script>
+<script defer src="js/api.js?v=2.0.0"></script>
+<script defer src="js/data-base.js?v=2.0.0"></script>
+<script defer src="js/adk-base.js?v=2.0.0"></script>
+<script defer src="js/app.js?v=2.0.0"></script>
+<script defer src="js/adk-ui.js?v=2.0.0"></script>
+<script defer src="js/paparan.js?v=2.0.0"></script>
+<script defer src="js/paparan-v2-aset.js?v=2.0.0"></script>
+<script defer src="js/paparan-v2.js?v=2.0.0"></script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}
+</script>
+<script>
+(function(){
+  if(window.__DSB_BOOT)return;
+  var m=document.getElementById("msg");
+  if(!m)return;
+  var errs=(window.__DSB_ERRS&&window.__DSB_ERRS.length)?window.__DSB_ERRS.join(" | "):"Skrip JavaScript utama tidak dieksekusi";
+  m.className="card err";
+  m.style.display="flex";
+  m.textContent="Diagnostik Boot JS gagal ("+errs+") — Data="+(typeof SAT0!=="undefined")+", Adk="+(typeof ADKS!=="undefined")+", S="+[!!window.__DSB_S1_OK,!!window.__DSB_S2_OK,!!window.__DSB_S3_OK,!!window.__DSB_S4_OK,!!window.__DSB_S5_OK,!!window.__DSB_S6_OK,!!window.__DSB_S7_OK].join("/")+", Apply="+(typeof apply!=="undefined");
+})();
+</script>
+</body>
+</html>
