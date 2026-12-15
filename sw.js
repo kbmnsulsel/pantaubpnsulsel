@@ -1,5 +1,5 @@
 /* sw.js — Service Worker khusus aset statis (API GAS tidak pernah di-cache SW) */
-var CACHE_NAME = 'pantau-bpn-sulsel-v2.1.1';
+var CACHE_NAME = 'pantau-bpn-sulsel-v2.1.2';
 var ASSETS = [
   './',
   './index.html',

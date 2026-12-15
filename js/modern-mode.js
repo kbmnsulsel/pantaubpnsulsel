@@ -27,7 +27,7 @@
 
   function getActiveRowsAndSat() {
     var satArr = (typeof SAT !== 'undefined' && Array.isArray(SAT)) ? SAT : (typeof SAT0 !== 'undefined' ? SAT0 : []);
-    var rowArr = (typeof rows !== 'undefined' && Array.isArray(rows)) ? rows : [];
+    var rowArr = (typeof RW !== 'undefined' && Array.isArray(RW)) ? RW : ((typeof ROWS0 !== 'undefined' && Array.isArray(ROWS0)) ? ROWS0 : []);
     var metaObj = (typeof meta !== 'undefined' && meta) ? meta : { src: 'Data bawaan', ts: '' };
     return { sat: satArr, rows: rowArr, meta: metaObj };
   }
@@ -105,17 +105,19 @@
 
     document.getElementById('mod-f-sat').onchange = function () {
       var v = this.value;
-      if (typeof st !== 'undefined') {
-        st.sat = v === 'ALL' ? '' : v;
-        if (typeof apply === 'function') apply();
+      if (typeof st !== 'undefined' && st.f && st.f.sat) {
+        st.f.sat.clear();
+        if (v !== 'ALL') st.f.sat.add(v);
+        if (typeof render === 'function') render();
       }
       renderModernOverview();
     };
     document.getElementById('mod-f-sd').onchange = function () {
       var v = this.value;
-      if (typeof st !== 'undefined') {
-        st.sd = v === 'ALL' ? '' : v;
-        if (typeof apply === 'function') apply();
+      if (typeof st !== 'undefined' && st.f && st.f.sd) {
+        st.f.sd.clear();
+        if (v !== 'ALL') st.f.sd.add(v);
+        if (typeof render === 'function') render();
       }
       renderModernOverview();
     };
@@ -457,17 +459,31 @@
 
   function initModernMode() {
     var acts = document.querySelector('.acts');
-    if (acts && !document.getElementById('classic-mode-btn')) {
-      var b = document.createElement('button');
+    var b = document.getElementById('classic-mode-btn');
+    if (!b && acts) {
+      b = document.createElement('button');
       b.id = 'classic-mode-btn';
       b.type = 'button';
       b.className = 'mode-switch-btn';
       b.textContent = '✨ Mode Modern';
       b.title = 'Ganti ke tampilan Executive Sidebar UI';
+      acts.insertBefore(b, acts.firstChild);
+    }
+    if (b) {
       b.onclick = function () {
         setUiMode(document.body.classList.contains('ui-modern') ? 'classic' : 'modern');
       };
-      acts.insertBefore(b, acts.firstChild);
+    }
+
+    // Hook apply() agar Mode Modern ikut terbarui otomatis ketika data server masuk
+    if (typeof root.apply === 'function' && !root.apply.__modHooked) {
+      var origApply = root.apply;
+      root.apply = function (d) {
+        var r = origApply.apply(this, arguments);
+        if (document.body.classList.contains('ui-modern')) renderModernOverview();
+        return r;
+      };
+      root.apply.__modHooked = true;
     }
 
     var savedMode = 'classic';
