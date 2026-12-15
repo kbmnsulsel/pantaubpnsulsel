@@ -1,9 +1,10 @@
 /* sw.js — Service Worker khusus aset statis (API GAS tidak pernah di-cache SW) */
-var CACHE_NAME = 'pantau-bpn-sulsel-v2.0.0';
+var CACHE_NAME = 'pantau-bpn-sulsel-v2.1.0';
 var ASSETS = [
   './',
   './index.html',
   './css/style.css',
+  './css/modern-mode.css',
   './js/config.js',
   './js/api.js',
   './js/data-base.js',
@@ -11,7 +12,8 @@ var ASSETS = [
   './js/app.js',
   './js/adk-ui.js',
   './js/paparan.js',
-  './js/paparan-v2.js'
+  './js/paparan-v2.js',
+  './js/modern-mode.js'
 ];
 
 self.addEventListener('install', function (e) {

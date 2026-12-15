@@ -7,6 +7,7 @@
   <title>PANTAU ATR/BPN Sulsel · Dashboard Realisasi Anggaran</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gantari:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css?v=2.0.0">
+  <link rel="stylesheet" href="css/modern-mode.css?v=2.1.0">
   <link rel="manifest" href="manifest.json">
 <script>
 (function(){
@@ -468,11 +469,12 @@
 <script defer src="js/paparan.js?v=2.0.0"></script>
 <script defer src="js/paparan-v2-aset.js?v=2.0.0"></script>
 <script defer src="js/paparan-v2.js?v=2.0.0"></script>
+<script defer src="js/modern-mode.js?v=2.1.0"></script>
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}
 </script>
 <script>
-(function(){
+window.addEventListener("DOMContentLoaded",function(){
   if(window.__DSB_BOOT)return;
   var m=document.getElementById("msg");
   if(!m)return;
@@ -480,7 +482,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
   m.className="card err";
   m.style.display="flex";
   m.textContent="Diagnostik Boot JS gagal ("+errs+") — Data="+(typeof SAT0!=="undefined")+", Adk="+(typeof ADKS!=="undefined")+", S="+[!!window.__DSB_S1_OK,!!window.__DSB_S2_OK,!!window.__DSB_S3_OK,!!window.__DSB_S4_OK,!!window.__DSB_S5_OK,!!window.__DSB_S6_OK,!!window.__DSB_S7_OK].join("/")+", Apply="+(typeof apply!=="undefined");
-})();
+});
 </script>
 </body>
 </html>
