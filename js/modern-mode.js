@@ -86,7 +86,7 @@
       document.getElementById('mod-side').classList.toggle('open');
     };
     document.getElementById('mod-btn-paparan').onclick = function () {
-      var pBtn = document.getElementById('pap-btn') || document.getElementById('v2-btn');
+      var pBtn = document.getElementById('paparan2') || document.getElementById('paparan');
       if (pBtn) pBtn.click();
     };
 
@@ -95,7 +95,7 @@
         var target = btn.getAttribute('data-modnav');
         document.getElementById('mod-side').classList.remove('open');
         if (target === 'upload') {
-          var up = document.getElementById('up-btn');
+          var up = document.getElementById('ub');
           if (up) up.click();
           return;
         }
@@ -443,9 +443,9 @@
       document.body.classList.remove('ui-modern');
       document.body.classList.remove('mod-subview');
       var mainEl = document.querySelector('main.main-w');
-      var footer = document.querySelector('footer.foot');
-      if (mainEl && footer && mainEl.parentNode !== footer.parentNode) {
-        footer.parentNode.insertBefore(mainEl, footer);
+      var tabbar = document.getElementById('tabbar');
+      if (mainEl && tabbar && mainEl.parentNode !== tabbar.parentNode) {
+        tabbar.parentNode.insertBefore(mainEl, tabbar);
       }
     }
     var tog = document.getElementById('classic-mode-btn');
@@ -455,9 +455,8 @@
   root.setUiMode = setUiMode;
   root.renderModernOverview = renderModernOverview;
 
-  window.addEventListener('DOMContentLoaded', function () {
-    // Tambahkan tombol switch Mode Modern di header klasik
-    var acts = document.querySelector('.top-acts');
+  function initModernMode() {
+    var acts = document.querySelector('.acts');
     if (acts && !document.getElementById('classic-mode-btn')) {
       var b = document.createElement('button');
       b.id = 'classic-mode-btn';
@@ -476,5 +475,10 @@
     if (savedMode === 'modern') {
       setUiMode('modern');
     }
-  });
+  }
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initModernMode);
+  } else {
+    initModernMode();
+  }
 })(window);

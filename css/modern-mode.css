@@ -35,10 +35,10 @@ body.ui-modern {
 }
 
 /* Saat mode modern aktif, sembunyikan header & nav klasik */
-body.ui-modern > header.top,
+body.ui-modern > header.hd,
 body.ui-modern > nav.nav,
-body.ui-modern > .mob-bar,
-body.ui-modern > footer.foot {
+body.ui-modern > #kpi-sticky,
+body.ui-modern > nav.tabbar {
   display: none !important;
 }
 
